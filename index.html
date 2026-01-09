@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<title>Digital Agency</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        primary: "#1f4fd8",
+        soft: "#f1f6fb",
+      }
+    }
+  }
+}
+</script>
+</head>
+
+<body class="bg-soft dark:bg-slate-900 dark:text-gray-200 transition-colors">
+
+<!-- NAVBAR -->
+<header class="bg-white dark:bg-slate-800 shadow sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+
+    <h1 class="font-bold text-xl text-primary">HMMBiz</h1>
+
+    <div class="flex items-center gap-4">
+      <button onclick="toggleDarkMode()" class="text-xl">
+        🌙
+      </button>
+      <button onclick="scrollToContact()" class="bg-orange-500 text-white px-5 py-2 rounded-full text-sm">
+        Contact
+      </button>
+    </div>
+
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="max-w-7xl mx-auto px-6 py-16 grid md:grid-cols-2 gap-12 items-center">
+  <div>
+    <h2 class="text-4xl md:text-5xl font-bold">
+      Fuel Your Business Growth with
+      <span class="text-primary">Tailored</span> Digital Solutions
+    </h2>
+
+    <p class="mt-4 text-gray-600 dark:text-gray-400">
+      Web design, development and marketing powered by innovation.
+    </p>
+
+    <button onclick="scrollToContact()" class="mt-6 bg-primary text-white px-6 py-3 rounded-full">
+      Get Free Consultation
+    </button>
+  </div>
+
+  <div class="flex justify-center">
+    <img src="assest/Rob.png" class="w-72 rounded-full" />
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="max-w-6xl mx-auto bg-white dark:bg-slate-800 rounded-xl shadow px-6 py-8 grid grid-cols-2 md:grid-cols-5 gap-6 text-center">
+  <div><h3 class="text-2xl font-bold counter" data-target="15">0</h3><p>API</p></div>
+  <div><h3 class="text-2xl font-bold counter" data-target="800">0</h3><p>Features</p></div>
+  <div><h3 class="text-2xl font-bold counter" data-target="5000">0</h3><p>Users</p></div>
+  <div><h3 class="text-2xl font-bold counter" data-target="4000">0</h3><p>Sites</p></div>
+  <div><h3 class="text-2xl font-bold counter" data-target="20">0</h3><p>Languages</p></div>
+</section>
+
+<!-- SERVICES (CMS) -->
+<section class="max-w-7xl mx-auto px-6 py-16">
+  <h2 class="text-3xl font-bold mb-8">Our Services</h2>
+
+  <div id="services" class="grid md:grid-cols-3 gap-6">
+    <!-- Loaded from API -->
+  </div>
+</section>
+
+<!-- CONTACT FORM -->
+<section id="contact" class="bg-white dark:bg-slate-800 py-16">
+  <div class="max-w-4xl mx-auto px-6">
+    <h2 class="text-3xl font-bold mb-6 text-center">Contact Us</h2>
+
+    <form id="contactForm" class="grid gap-4 bg-soft dark:bg-slate-900 p-6 rounded-xl shadow">
+      <input type="text" id="name" placeholder="Name" class="p-3 rounded" />
+      <input type="email" id="email" placeholder="Email" class="p-3 rounded" />
+      <textarea id="message" rows="4" placeholder="Message" class="p-3 rounded"></textarea>
+
+      <p id="formError" class="text-red-500 hidden"></p>
+
+      <button class="bg-primary text-white py-3 rounded">Send Message</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-slate-900 text-gray-400 text-center py-6 text-sm">
+  © 2026 HMMBiz. All rights reserved.
+</footer>
+
+<!-- JAVASCRIPT -->
+<script>
+// Dark Mode
+function toggleDarkMode() {
+  document.documentElement.classList.toggle("dark");
+  localStorage.theme = document.documentElement.classList.contains("dark") ? "dark" : "light";
+}
+
+if (localStorage.theme === "dark") {
+  document.documentElement.classList.add("dark");
+}
+
+// Smooth Scroll
+function scrollToContact() {
+  document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
+}
+
+// Counter Animation
+document.querySelectorAll(".counter").forEach(counter => {
+  const update = () => {
+    const target = +counter.dataset.target;
+    const current = +counter.innerText;
+    const inc = Math.ceil(target / 60);
+
+    if (current < target) {
+      counter.innerText = current + inc;
+      setTimeout(update, 30);
+    } else {
+      counter.innerText = target;
+    }
+  };
+  update();
+});
+
+// CMS (API fetch)
+fetch("https://jsonplaceholder.typicode.com/posts?_limit=6")
+  .then(res => res.json())
+  .then(data => {
+    const container = document.getElementById("services");
+    data.forEach(item => {
+      container.innerHTML += `
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow hover:shadow-lg transition">
+          <h3 class="font-semibold mb-2">${item.title.slice(0,25)}</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400">${item.body.slice(0,90)}</p>
+        </div>
+      `;
+    });
+  });
+
+// Form Validation
+document.getElementById("contactForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const message = document.getElementById("message").value.trim();
+  const error = document.getElementById("formError");
+
+  if (!name || !email || !message) {
+    error.textContent = "All fields are required!";
+    error.classList.remove("hidden");
+    return;
+  }
+
+  if (!email.includes("@")) {
+    error.textContent = "Invalid email address!";
+    error.classList.remove("hidden");
+    return;
+  }
+
+  error.classList.add("hidden");
+  alert("Message sent successfully!");
+  e.target.reset();
+});
+</script>
+
+</body>
+</html>
